@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sistema Experto Nutricional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+/* estilo */
+    :root {
+      --bg-desk: #2e2a27;
+      --bg-paper: #f2ebd9;
+      --bg-paper-dark: #e4dac1;
+      --bg-screen: #d8e0c8;
+      --ink: #262322;
+      --ink-soft: #59524c;
+      --olive: #4a6b53;
+      --olive-light: #7c9a7e;
+      --terracotta: #c86d51;
+      --ochre: #d99b52;
+      --crimson: #a8383b;
+      --border-px: 4px;
+      --font-title: 'Press Start 2P', monospace;
+      --font-body: 'VT323', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background-color: var(--bg-desk);
+      background-image:
+        radial-gradient(#3b3632 2px, transparent 2px),
+        radial-gradient(#24201e 2px, var(--bg-desk) 2px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 20px;
+      line-height: 1.3;
+      min-height: 100vh;
+    }
+
+    /* contenedor principal estilo consola */
+    .console-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg-paper);
+      border: var(--border-px) solid var(--ink);
+      box-shadow:
+        8px 8px 0px #181615,
+        inset -4px -4px 0px var(--bg-paper-dark),
+        inset 4px 4px 0px #fbf7ec;
+      padding: 18px;
+    }
+
+    .top-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--olive);
+      color: #fbf7ec;
+      border: var(--border-px) solid var(--ink);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .top-banner h1 {
+      font-family: var(--font-title);
+      font-size: clamp(12px, 2vw, 17px);
+      margin: 0;
+      letter-spacing: 1px;
+      text-shadow: 2px 2px 0px var(--ink);
+      line-height: 1.5;
+    }
+
+    .badge-cartridge {
+      font-family: var(--font-title);
+      font-size: 10px;
+      background: var(--ochre);
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      padding: 6px 10px;
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    /* 1. stretch iguala la altura de ambas columnas */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .main-grid > section {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .main-grid > section > .pixel-box:last-child {
+      margin-bottom: 0;
+    }
+
+    /* 2. la tarjeta del visor ocupa toda la altura de la columna izquierda */
+    .visor-col .pixel-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 880px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pixel-box {
+      background: var(--bg-paper);
+      border: var(--border-px) solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .pixel-box-title {
+      font-family: var(--font-title);
+      font-size: 11px;
+      background: var(--ink);
+      color: var(--bg-paper);
+      padding: 7px 10px;
+      margin: -14px -14px 14px -14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* 3. el cuadro verde LCD se estira verticalmente */
+    .lcd-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-screen);
+      border: var(--border-px) solid var(--ink);
+      box-shadow:
+        inset 4px 4px 0px #b9c4a7,
+        inset -4px -4px 0px #e8eedb;
+      padding: 8px;
+      position: relative;
+      min-height: 440px;
+    }
+
+    #pixelCanvas {
+      display: block;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    .lcd-hint {
+      font-size: 17px;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-top: 6px;
+      border-top: 2px dashed var(--ink-soft);
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    /* panel de sexo */
+    .bottom-sex-dock {
+      margin-top: 14px;
+      background: var(--bg-paper-dark);
+      border: var(--border-px) solid var(--ink);
+      padding: 12px;
+      box-shadow: 4px 4px 0px var(--ink);
+      flex-shrink: 0;
+    }
+
+    .bottom-sex-label {
+      font-family: var(--font-title);
+      font-size: 10px;
+      display: block;
+      margin-bottom: 10px;
+      text-align: center;
+      color: var(--ink);
+    }
+
+    .sex-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-pixel {
+      font-family: var(--font-title);
+      font-size: 11px;
+      padding: 12px 10px;
+      border: var(--border-px) solid var(--ink);
+      background: var(--bg-paper);
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 4px 4px 0px var(--ink);
+      transition: transform 0.05s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-pixel:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .btn-pixel.active-m {
+      background: var(--olive);
+      color: #fbf7ec;
+    }
+
+    .btn-pixel.active-f {
+      background: var(--terracotta);
+      color: #fbf7ec;
+    }
+
+    /* controles de formulario */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .field-group {
+      background: var(--bg-paper-dark);
+      border: 3px solid var(--ink);
+      padding: 10px;
+    }
+
+    .field-group label {
+      display: block;
+      font-family: var(--font-title);
+      font-size: 9px;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 12px;
+      background: var(--bg-paper);
+      border: 3px solid var(--ink);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 24px;
+      background: var(--terracotta);
+      border: 3px solid var(--ink);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 24px;
+      background: var(--terracotta);
+      border: 3px solid var(--ink);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    input[type="number"],
+    select {
+      font-family: var(--font-body);
+      font-size: 21px;
+      background: #fbf7ec;
+      color: var(--ink);
+      border: 3px solid var(--ink);
+      padding: 4px 8px;
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .slider-row input[type="number"] {
+      width: 74px;
+      text-align: center;
+    }
+
+    /* Interruptores */
+    .toggles-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .rpg-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-paper-dark);
+      border: 3px solid var(--ink);
+      padding: 8px 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .rpg-check input {
+      display: none;
+    }
+
+    .pixel-box-check {
+      width: 22px;
+      height: 22px;
+      border: 3px solid var(--ink);
+      background: #fbf7ec;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--font-title);
+      font-size: 12px;
+      color: var(--ink);
+    }
+
+    .rpg-check input:checked + .pixel-box-check {
+      background: var(--ochre);
+    }
+
+    .rpg-check input:checked + .pixel-box-check::after {
+      content: "X";
+    }
+
+    /* tarjetas de metricas */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: #fbf7ec;
+      border: 3px solid var(--ink);
+      padding: 10px;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .stat-label {
+      font-family: var(--font-title);
+      font-size: 8px;
+      color: var(--ink-soft);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-family: var(--font-title);
+      font-size: 14px;
+      color: var(--ink);
+      display: block;
+    }
+
+    .stat-sub {
+      font-size: 18px;
+      color: var(--olive);
+      font-weight: bold;
+    }
+
+    /* barras pixeladas */
+    .macro-bar-wrap {
+      margin-bottom: 10px;
+    }
+
+    .macro-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .pixel-progress {
+      height: 20px;
+      background: var(--bg-paper-dark);
+      border: 3px solid var(--ink);
+      padding: 2px;
+    }
+
+    .pixel-progress-fill {
+      height: 100%;
+      transition: width 0.2s steps(8);
+    }
+
+    /* cuadros de dialogo para alertas y recomendaciones */
+    .rpg-dialog {
+      border: var(--border-px) solid var(--ink);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      position: relative;
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .rpg-dialog.danger {
+      background: #f5d5ce;
+      border-color: var(--crimson);
+      color: #4a1516;
+    }
+
+    .rpg-dialog.advice {
+      background: #e7eedc;
+      border-color: var(--olive);
+      color: var(--ink);
+    }
+
+    .rpg-dialog-tag {
+      font-family: var(--font-title);
+      font-size: 9px;
+      display: inline-block;
+      padding: 3px 6px;
+      margin-bottom: 6px;
+      border: 2px solid var(--ink);
+    }
+
+    .rpg-dialog.danger .rpg-dialog-tag {
+      background: var(--crimson);
+      color: #fbf7ec;
+    }
+
+    .rpg-dialog.advice .rpg-dialog-tag {
+      background: var(--olive);
+      color: #fbf7ec;
+    }
+
+    /* pestañas y traza del motor de inferencia */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-title);
+      font-size: 9px;
+      padding: 8px 12px;
+      border: 3px solid var(--ink);
+      background: var(--bg-paper-dark);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--ochre);
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .trace-console {
+      background: #23201e;
+      color: #e6dec8;
+      border: 4px solid var(--ink);
+      padding: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+      font-size: 18px;
+    }
+
+    .trace-rule {
+      border-bottom: 2px dashed #4a443f;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .trace-rule:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .trace-badge {
+      color: #d99b52;
+      font-weight: bold;
+    }
+
+    .trace-fact {
+      color: #9ab89c;
+      padding-left: 14px;
+      font-size: 17px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="console-shell">
+    <!-- cabecera -->
+    <header class="top-banner">
+      <h1>Motor de inferencia</h1>
+    </header>
+
+    <div class="main-grid">
+      <!-- visor antropometrico -->
+      <section class="visor-col">
+        <div class="pixel-box">
+          <div class="pixel-box-title">
+            <span>VISOR ANTROPOMETRICO</span>
+            <span id="visorBadge">178 CM</span>
+          </div>
+
+          <div class="lcd-frame">
+            <canvas id="pixelCanvas" width="320" height="440" aria-label="Silueta Pixel Art y escala en centímetros"></canvas>
+            <div class="lcd-hint">▲▼ Arrasta la regla para ajustar la estatura</div>
+          </div>
+
+          <!-- selector de sexo -->
+          <div class="bottom-sex-dock">
+            <span class="bottom-sex-label">Seleccion de sexo</span>
+            <div class="sex-buttons">
+              <button type="button" class="btn-pixel active-m" id="btnSexoM" data-sexo="M">
+                <span></span> Hombre
+              </button>
+              <button type="button" class="btn-pixel" id="btnSexoF" data-sexo="F">
+                <span></span> Mujer
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- resultados -->
+      <section>
+        <!-- captura de datos del caso -->
+        <div class="pixel-box">
+          <div class="pixel-box-title">
+            <span>Parametros del paciente</span>
+            <span>Entrada</span>
+          </div>
+
+          <div class="form-grid">
+            <div class="field-group">
+              <label for="edadR">Edad (18-65 años)</label>
+              <div class="slider-row">
+                <input type="range" id="edadR" min="18" max="65" value="25" />
+                <input type="number" id="edadN" min="18" max="65" value="25" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="estR">Estatura (120-230 cm)</label>
+              <div class="slider-row">
+                <input type="range" id="estR" min="120" max="230" value="178" />
+                <input type="number" id="estN" min="120" max="230" value="178" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="pesR">Peso (30-250 KG)</label>
+              <div class="slider-row">
+                <input type="range" id="pesR" min="30" max="250" value="75" />
+                <input type="number" id="pesN" min="30" max="250" value="75" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="actividadSel">Actividad fisica</label>
+              <select id="actividadSel">
+                <option value="1.2">1.2 · Sedentario</option>
+                <option value="1.375">1.375 · Ligera (1-3 d/sem)</option>
+                <option value="1.55" selected>1.55 · Moderada (3-5 d/sem)</option>
+                <option value="1.725">1.725 · Intensa (6-7 d/sem)</option>
+                <option value="1.9">1.9 · Muy intensa (doble)</option>
+              </select>
+            </div>
+
+            <div class="field-group" style="grid-column: 1 / -1;">
+              <label for="objetivoSel">Objetivo nutricional</label>
+              <select id="objetivoSel">
+                <option value="bajar_peso">Bajar de peso (-500 kcal/dia)</option>
+                <option value="ganar_musculo">Ganar masa muscular (+300 kcal/dia)</option>
+                <option value="mantenimiento" selected>Mantener el peso (0 kcal/dia)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- interruptores de habitos -->
+          <div class="toggles-stack">
+            <label class="rpg-check">
+              <input type="checkbox" id="chkHabitos" />
+              <span class="pixel-box-check"></span>
+              <span>¿Tienes habitos alimenticios poco saludables?</span>
+            </label>
+
+            <label class="rpg-check">
+              <input type="checkbox" id="chkAzucar" />
+              <span class="pixel-box-check"></span>
+              <span>¿Consumes azúcar en exceso?</span>
+            </label>
+
+            <label class="rpg-check hidden" id="wrapPreservar">
+              <input type="checkbox" id="chkPreservar" checked />
+              <span class="pixel-box-check"></span>
+              <span>¿Quieres preservar tu masa muscular? (Solo bajar de peso)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- resultados e inferencia -->
+        <div class="pixel-box">
+          <div class="pixel-box-title">
+            <span>Recomendaciones</span>
+            <span id="statusConclusion">Dieta generada</span>
+          </div>
+
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn active" data-tab="resumen">Resumen y macros</button>
+            <button type="button" class="tab-btn" data-tab="traza">Traza de reglas (<span id="countReglas">0</span>)</button>
+            <button type="button" class="tab-btn" data-tab="hechos">Base de hechos (21)</button>
+          </div>
+
+          <!-- resumen -->
+          <div id="tab-resumen">
+            <div class="stats-row">
+              <div class="stat-card">
+                <span class="stat-label">IMC (H8 / R18)</span>
+                <span class="stat-val" id="outImc">23.7 kg/m²</span>
+                <span class="stat-sub" id="outImcCat">Peso normal</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">TMB basal (R11)</span>
+                <span class="stat-val" id="outTmb">1743 kcal</span>
+                <span class="stat-sub">En reposo</span>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Gasto total (R12)</span>
+                <span class="stat-val" id="outGet">2702 kcal</span>
+                <span class="stat-sub">Con actividad</span>
+              </div>
+              <div class="stat-card" style="background: #f5ecd6;">
+                <span class="stat-label">Objetivo (R13)</span>
+                <span class="stat-val" id="outKcal" style="color: var(--terracotta);">2702 kcal</span>
+                <span class="stat-sub" id="outDelta">Ajuste: 0 kcal</span>
+              </div>
+            </div>
+
+            <!-- barras de macronutrientes -->
+            <div class="macro-bar-wrap">
+              <div class="macro-header">
+                <span><strong>Proteinas</strong> (R14 · <span id="outProtKg">1.6</span> g/kg)</span>
+                <span id="outProtTxt">120 g (18%)</span>
+              </div>
+              <div class="pixel-progress">
+                <div class="pixel-progress-fill" id="barProt" style="width: 18%; background: var(--terracotta);"></div>
+              </div>
+            </div>
+
+            <div class="macro-bar-wrap">
+              <div class="macro-header">
+                <span><strong>Grasas</strong> (R9 · 25% energia)</span>
+                <span id="outGrasTxt">75 g (25%)</span>
+              </div>
+              <div class="pixel-progress">
+                <div class="pixel-progress-fill" id="barGras" style="width: 25%; background: var(--ochre);"></div>
+              </div>
+            </div>
+
+            <div class="macro-bar-wrap">
+              <div class="macro-header">
+                <span><strong>Carbohidratos</strong> (R10 / R15)</span>
+                <span id="outCarbTxt">387 g (57%)</span>
+              </div>
+              <div class="pixel-progress">
+                <div class="pixel-progress-fill" id="barCarb" style="width: 57%; background: var(--olive);"></div>
+              </div>
+            </div>
+
+            <div id="outAzucarBox" class="rpg-dialog advice hidden" style="margin-top: 10px;">
+              <span class="rpg-dialog-tag">Tope de azucares libres (R6 / H19)</span>
+              <div id="outAzucarTxt"></div>
+            </div>
+
+            <!-- alertas y avisos -->
+            <div id="dialogsContainer" style="margin-top: 14px;"></div>
+          </div>
+
+          <!-- traza de inferencia -->
+          <div id="tab-traza" class="hidden">
+            <div class="trace-console" id="traceOutput"></div>
+          </div>
+
+          <!-- base de hechos -->
+          <div id="tab-hechos" class="hidden">
+            <div class="trace-console" id="hechosOutput"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /* representacion de hechos, lista de diccionarios */
+    const HECHOS = [
+      { id: "H1", descripcion: "La actividad fisica incrementa el gasto energetico de una persona.", categoria: "gasto_energetico" },
+      { id: "H2", descripcion: "Una alimentacion saludable se basa en 4 principios: adecuacion, equilibrio, moderacion y diversidad.", categoria: "principios_nutricion" },
+      { id: "H3", descripcion: "El exceso de azucares puede aumentar el riesgo de problemas de salud.", categoria: "riesgo_salud" },
+      { id: "H4", descripcion: "El consumo adecuado de proteinas contribuye al mantenimiento y desarrollo de la masa muscular.", categoria: "macronutrientes" },
+      { id: "H5", descripcion: "El consumo de frutas y verduras forma parte de una alimentacion saludable.", categoria: "alimentos_recomendados" },
+      { id: "H6", descripcion: "Una alimentacion adecuada debe proporcionar la energia y nutrientes que necesita la persona.", categoria: "requerimiento_diario" },
+      {
+        id: "H7",
+        descripcion: "Las calorias que el cuerpo gasta en reposo se estiman con edad, peso, estatura y sexo.",
+        categoria: "metabolismo_basal",
+        valor: { peso: 10, estatura: 6.25, edad: -5, sexo: { M: 5, F: -161 } },
+        fuente: "F7"
+      },
+      {
+        id: "H8",
+        descripcion: "El IMC clasifica a un adulto en peso bajo, normal, sobrepeso u obesidad.",
+        categoria: "diagnostico_imc",
+        valor: { peso_bajo: 18.5, normal: 25, sobrepeso: 30 },
+        unidad: "kg/m2",
+        fuente: "OMS"
+      },
+      { id: "H9", descripcion: "Una alimentacion saludable debe tener bajo contenido de grasas no saludables, azucares libres y sodio.", categoria: "restricciones" },
+      {
+        id: "H10",
+        descripcion: "Las necesidades de proteina pueden aumentar segun el nivel de actividad fisica y los objetivos relacionados con el desarrollo o mantenimiento muscular.",
+        categoria: "hipertrofia",
+        valor: { bajar_peso_preservar: 2.2, bajar_peso: 2.0, ganar_musculo: 2.2, mantenimiento: 1.6 },
+        unidad: "g de proteina por kg de peso",
+        fuente: "F5"
+      },
+      { id: "H11", descripcion: "Un desequilibrio energetico sostenido es uno de los factores que puede contribuir al sobrepeso y la obesidad.", categoria: "balance_energetico" },
+      { id: "H12", descripcion: "Los adultos deben hacer actividad fisica moderada cada semana y ejercicios de fuerza.", categoria: "actividad_fisica" },
+      { id: "H13", descripcion: "Cualquier actividad fisica es mejor que el sedentarismo.", categoria: "actividad_fisica" },
+      { id: "H14", descripcion: "Se recomienda reducir ultraprocesados, carnes rojas y bebidas azucaradas.", categoria: "restricciones" },
+      { id: "H15", descripcion: "El gasto energetico total considera el gasto en reposo y la energia utilizada durante las actividades fisicas.", categoria: "gasto_energetico" },
+      {
+        id: "H16",
+        descripcion: "Para perder grasa se requiere un deficit calorico y para ganar masa muscular un superavit calorico. En mantenimiento el ajuste es cero.",
+        categoria: "balance_energetico",
+        valor: { bajar_peso: -500, ganar_musculo: 300, mantenimiento: 0 },
+        unidad: "kcal/dia",
+        fuente: "F6"
+      },
+      {
+        id: "H17",
+        descripcion: "Las grasas deben aportar entre el 20 % y el 35 % de la energia. Se propone el 25 %.",
+        categoria: "macronutrientes",
+        valor: 0.25,
+        rango: [0.20, 0.35],
+        fuente: "F8"
+      },
+      {
+        id: "H18",
+        descripcion: "Las calorias diarias no deberian bajar de un minimo segun el sexo.",
+        categoria: "seguridad",
+        valor: { F: 1200, M: 1500 },
+        unidad: "kcal/dia",
+        fuente: "criterio del equipo"
+      },
+      {
+        id: "H19",
+        descripcion: "Los azucares libres deben aportar menos del 10 % de la energia total.",
+        categoria: "restricciones",
+        valor: 0.10,
+        fuente: "F1"
+      },
+      {
+        id: "H20",
+        descripcion: "Las proteinas y los carbohidratos aportan 4 kcal por gramo y las grasas 9 kcal por gramo.",
+        categoria: "macronutrientes",
+        valor: { proteina: 4, carbos: 4, grasas: 9 },
+        unidad: "kcal/g",
+        fuente: "factores de Atwater"
+      },
+      {
+        id: "H21",
+        descripcion: "Un factor de actividad de 1.55 o mayor (actividad moderada o mas) se considera nivel de actividad alto.",
+        categoria: "actividad_fisica",
+        valor: 1.55,
+        fuente: "criterio del equipo"
+      }
+    ];
+
+    const HECHO = Object.fromEntries(HECHOS.map(h => [h.id, h]));
+    const HECHOS_POR_ID = Object.fromEntries(HECHOS.map(h => [h.id, h.descripcion]));
+    const val = id => HECHO[id].valor;
+
+    function clasificarIMC(imc) {
+      const limites = val("H8");
+      if (imc < limites.peso_bajo) return "peso_bajo";
+      if (imc < limites.normal) return "normal";
+      if (imc < limites.sobrepeso) return "sobrepeso";
+      return "obesidad";
+    }
+
+    const NOMBRE_IMC = {
+      peso_bajo: "Peso bajo",
+      normal: "Peso normal",
+      sobrepeso: "Sobrepeso",
+      obesidad: "Obesidad"
+    };
+
+    const REGLAS = {
+      R1: {
+        si: m => m.objetivo === "bajar_peso",
+        entonces: m => ({ factor_calorias: val("H16").bajar_peso }),
+        hechos_soporte: ["H1", "H6", "H11", "H16"]
+      },
+      R2: {
+        si: m => m.objetivo === "ganar_musculo",
+        entonces: m => ({
+          factor_calorias: val("H16").ganar_musculo,
+          proteina_g_kg: val("H10").ganar_musculo
+        }),
+        hechos_soporte: ["H4", "H6", "H10", "H16"]
+      },
+      R3: {
+        si: m => m.objetivo === "mantenimiento",
+        entonces: m => ({
+          factor_calorias: val("H16").mantenimiento,
+          proteina_g_kg: val("H10").mantenimiento
+        }),
+        hechos_soporte: ["H2", "H6", "H15", "H10", "H16"]
+      },
+      R4: {
+        si: m => m.factor_actividad >= val("H21"),
+        entonces: m => ({
+          aviso_R4: "Tu nivel de actividad fisica es alto, este valor ya es considerado en el gasto energetico total."
+        }),
+        hechos_soporte: ["H1", "H7", "H15", "H21"]
+      },
+      R5: {
+        si: m => Boolean(m.habitos_inadecuados),
+        entonces: m => ({
+          aviso_R5: "Procura mejorar la calidad de tu alimentacion, se recomiendan alimentos variados y de alto valor nutricional."
+        }),
+        hechos_soporte: ["H2", "H5", "H9", "H14"]
+      },
+      R6: {
+        si: m => Boolean(m.alto_consumo_azucar) && "calorias_objetivo" in m,
+        entonces: m => ({
+          azucar_max_g: Math.round(m.calorias_objetivo * val("H19") / val("H20").carbos),
+          aviso_R6: `Limita los azucares libres y las bebidas azucaradas a menos del ${(val("H19") * 100).toFixed(0)} % de tus calorias.`
+        }),
+        hechos_soporte: ["H3", "H9", "H14", "H19", "H20"]
+      },
+      R7: {
+        si: m => m.objetivo === "bajar_peso" && (m.preservar_musculo ?? true),
+        entonces: m => ({ proteina_g_kg: val("H10").bajar_peso_preservar }),
+        hechos_soporte: ["H4", "H6", "H10"]
+      },
+      R8: {
+        si: m => m.objetivo === "mantenimiento",
+        entonces: m => ({
+          aviso_R8: "Mantener actividad fisica regular, incluir ejercicios de fortalecimiento muscular y procurar una alimentacion equilibrada."
+        }),
+        hechos_soporte: ["H2", "H12", "H13"]
+      },
+      R9: {
+        si: m => "calorias_objetivo" in m,
+        entonces: m => ({ grasas_g: m.calorias_objetivo * val("H17") / val("H20").grasas }),
+        hechos_soporte: ["H6", "H9", "H17", "H20"]
+      },
+      R10: {
+        si: m => ["calorias_objetivo", "proteina_g", "grasas_g"].every(k => k in m),
+        entonces: m => ({
+          carbos_g: (m.calorias_objetivo - val("H20").proteina * m.proteina_g - val("H20").grasas * m.grasas_g) / val("H20").carbos
+        }),
+        hechos_soporte: ["H6", "H20"]
+      },
+      R11: {
+        si: m => ["peso", "estatura", "edad", "sexo"].every(k => k in m),
+        entonces: m => ({
+          tmb: val("H7").peso * m.peso + val("H7").estatura * m.estatura + val("H7").edad * m.edad + val("H7").sexo[m.sexo]
+        }),
+        hechos_soporte: ["H7"]
+      },
+      R12: {
+        si: m => "tmb" in m && "factor_actividad" in m,
+        entonces: m => ({ get: m.tmb * m.factor_actividad }),
+        hechos_soporte: ["H15"]
+      },
+      R13: {
+        si: m => "get" in m && "factor_calorias" in m,
+        entonces: m => ({ calorias_objetivo: m.get + m.factor_calorias }),
+        hechos_soporte: ["H6", "H11"]
+      },
+      R14: {
+        si: m => "peso" in m && "proteina_g_kg" in m,
+        entonces: m => ({ proteina_g: m.proteina_g_kg * m.peso }),
+        hechos_soporte: ["H4", "H10"]
+      },
+      R15: {
+        si: m => "carbos_g" in m && "calorias_objetivo" in m,
+        entonces: m => ({
+          pct_carbos: Number(((m.carbos_g * val("H20").carbos / m.calorias_objetivo) * 100).toFixed(1)),
+          conclusion: "Dieta inicial generada"
+        }),
+        hechos_soporte: ["H6", "H2", "H20"]
+      },
+      R16: {
+        si: m => m.objetivo === "bajar_peso" && !(m.preservar_musculo ?? true),
+        entonces: m => ({ proteina_g_kg: val("H10").bajar_peso }),
+        hechos_soporte: ["H4", "H6", "H10"]
+      },
+      R17: {
+        si: m => "calorias_objetivo" in m && m.calorias_objetivo < val("H18")[m.sexo],
+        entonces: m => ({
+          advertencia_R17: `Tus calorias objetivo (${m.calorias_objetivo.toFixed(0)} kcal) estan por debajo del minimo recomendado de ${val("H18")[m.sexo]} kcal/dia. Esta recomendacion no es adecuada para seguirse sin supervision: consulta a un nutriologo o medico.`
+        }),
+        hechos_soporte: ["H6", "H18"]
+      },
+      R18: {
+        si: m => "peso" in m && "estatura" in m,
+        entonces: m => {
+          const imcVal = Number((m.peso / Math.pow(m.estatura / 100, 2)).toFixed(1));
+          return {
+            imc: imcVal,
+            diagnostico_imc: clasificarIMC(imcVal)
+          };
+        },
+        hechos_soporte: ["H8"]
+      },
+      R19: {
+        si: m => m.diagnostico_imc === "peso_bajo" && m.objetivo === "bajar_peso",
+        entonces: m => ({
+          advertencia_R19: `Tu IMC (${m.imc}) indica peso bajo y tu objetivo es bajar de peso. Esta meta no es recomendable, consulta a un nutriologo o medico.`
+        }),
+        hechos_soporte: ["H6", "H8"]
+      },
+      R20: {
+        si: m => ["sobrepeso", "obesidad"].includes(m.diagnostico_imc) && m.objetivo === "ganar_musculo",
+        entonces: m => ({
+          aviso_R20: `Tu IMC (${m.imc}) indica ${NOMBRE_IMC[m.diagnostico_imc].toLowerCase()}, cuida que el superavit calorico se mantenga moderado.`
+        }),
+        hechos_soporte: ["H8", "H11"]
+      }
+    };
+
+    function motorInferencia(caso) {
+      const datos = { ...caso };
+      const reglasDisparadas = new Set();
+      const traza = [];
+      let ciclo = 0;
+      let nuevo = true;
+
+      while (nuevo) {
+        nuevo = false;
+        ciclo += 1;
+        for (const [idR, regla] of Object.entries(REGLAS)) {
+          if (reglasDisparadas.has(idR)) continue;
+          if (!regla.hechos_soporte.every(h => h in HECHO)) continue;
+          if (regla.si(datos)) {
+            const derivados = regla.entonces(datos);
+            Object.assign(datos, derivados);
+            reglasDisparadas.add(idR);
+            traza.push({ ciclo, idR, derivados, soporte: regla.hechos_soporte });
+            nuevo = true;
+          }
+        }
+      }
+      return { datos, traza };
+    }
+
+    /* sincronizacion de estado */
+    const estado = {
+      sexo: "M",
+      edad: 25,
+      estatura: 178,
+      peso: 75,
+      factor_actividad: 1.55,
+      objetivo: "mantenimiento",
+      habitos_inadecuados: false,
+      alto_consumo_azucar: false,
+      preservar_musculo: true
+    };
+
+    const $ = id => document.getElementById(id);
+
+    const canvas = $("pixelCanvas");
+    const ctx = canvas.getContext("2d");
+    const PIX = 4;
+    const CENTRO_X = 196;
+    let SUELO_Y = 408;
+    let ESCALA_CM = 1.62;
+
+    function ajustarDimensionesCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      if (rect.height > 0 && Math.abs(canvas.height - Math.round(rect.height)) > 2) {
+        canvas.height = Math.round(rect.height);
+      }
+      SUELO_Y = Math.round((canvas.height - 32) / PIX) * PIX;
+      ESCALA_CM = (SUELO_Y - 30) / 230;
+    }
+
+    const yPx = cm => Math.round((SUELO_Y - cm * ESCALA_CM) / PIX) * PIX;
+
+    function fillBlock(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      const px = Math.round(x / PIX) * PIX;
+      const py = Math.round(y / PIX) * PIX;
+      const pw = Math.max(PIX, Math.round(w / PIX) * PIX);
+      const ph = Math.max(PIX, Math.round(h / PIX) * PIX);
+      ctx.fillRect(px, py, pw, ph);
+    }
+
+    function strokeBlock(x, y, w, h, fill, border = "#262322") {
+      fillBlock(x - PIX, y - PIX, w + PIX * 2, h + PIX * 2, border);
+      fillBlock(x, y, w, h, fill);
+    }
+
+    function dibujarSiluetaPixel() {
+      ajustarDimensionesCanvas();
+
+      const { sexo, estatura: h, peso } = estado;
+      const esMujer = sexo === "F";
+      const imc = peso / Math.pow(h / 100, 2);
+      const k = Math.min(1.85, Math.max(0.68, 1 + (imc - 22) * 0.036));
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // cuadricula de fondo
+      ctx.fillStyle = "#c9d3b8";
+      for (let gx = 16; gx < canvas.width; gx += 16) {
+        ctx.fillRect(gx, 0, 2, canvas.height);
+      }
+      for (let gy = 16; gy < canvas.height; gy += 16) {
+        ctx.fillRect(0, gy, canvas.width, 2);
+      }
+
+      // eje vertical de estatura (0 a 230 cm)
+      const yTopEscala = yPx(230);
+      fillBlock(52, yTopEscala, PIX, SUELO_Y - yTopEscala + PIX, "#262322");
+
+      ctx.font = "16px 'VT323', monospace";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      for (let cm = 0; cm <= 230; cm += 10) {
+        const y = yPx(cm);
+        const esMayor = cm % 20 === 0;
+        const tickW = esMayor ? 12 : 8;
+        fillBlock(52 - tickW, y, tickW, PIX, "#262322");
+        if (esMayor) {
+          ctx.fillStyle = "#262322";
+          ctx.fillText(String(cm), 36, y + 2);
+        }
+      }
+
+      // linea base del suelo
+      fillBlock(48, SUELO_Y, 240, PIX, "#262322");
+
+      // Línea guía de estatura actual
+      const yh = yPx(h);
+      ctx.fillStyle = esMujer ? "#c86d51" : "#4a6b53";
+      for (let lx = 60; lx < 292; lx += 12) {
+        ctx.fillRect(lx, yh, 8, PIX);
+      }
+
+      // etiqueta flotante con la estatura
+      const tagY = Math.max(12, yh - 22);
+      fillBlock(224, tagY, 76, 20, "#262322");
+      ctx.fillStyle = "#fbf7ec";
+      ctx.font = "10px 'Press Start 2P', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${h} CM`, 262, tagY + 11);
+
+      // calculo proporcional de bloque pixelado del cuerpo humano
+      const alturaTotalPx = SUELO_Y - yh;
+      const piel = esMujer ? "#ecc19c" : "#e2b287";
+      const pielSombra = esMujer ? "#d19d74" : "#c59165";
+      const ropaTop = esMujer ? "#c86d51" : "#4a6b53";
+      const ropaTopSombra = esMujer ? "#9e4d35" : "#344f3c";
+      const ropaBot = esMujer ? "#47413d" : "#3a3633";
+      const pelo = esMujer ? "#5c3324" : "#2e241f";
+
+      // cabeza
+      const headH = Math.max(20, Math.round((alturaTotalPx * 0.145) / PIX) * PIX);
+      const headW = Math.max(24, Math.round((headH * (0.85 + (k - 1) * 0.2)) / PIX) * PIX);
+      const headY = yh + PIX;
+
+      // cuello
+      const neckH = Math.max(PIX, Math.round((alturaTotalPx * 0.03) / PIX) * PIX);
+      const neckW = Math.max(12, Math.round((headW * 0.5) / PIX) * PIX);
+      const neckY = headY + headH;
+
+      // torso
+      const torsoH = Math.max(28, Math.round((alturaTotalPx * 0.34) / PIX) * PIX);
+      const baseTorsoW = esMujer ? alturaTotalPx * 0.17 : alturaTotalPx * 0.21;
+      const torsoW = Math.max(28, Math.round((baseTorsoW * k) / PIX) * PIX);
+      const torsoY = neckY + neckH;
+
+      // piernas con la falda
+      const legsY = torsoY + torsoH;
+      const legsH = Math.max(24, SUELO_Y - legsY);
+      const baseHipW = esMujer ? torsoW + PIX * 2 : torsoW;
+      const hipW = Math.max(28, Math.round(baseHipW / PIX) * PIX);
+
+      // Brazos
+      const armW = Math.max(8, Math.round((PIX * 2.5 * (0.85 + (k - 1) * 0.45)) / PIX) * PIX);
+      const armH = Math.max(24, Math.round((torsoH * 0.92) / PIX) * PIX);
+
+      // dibujar piernas con el pantalon
+      if (esMujer) {
+        const skirtH = Math.round((legsH * 0.42) / PIX) * PIX;
+        strokeBlock(CENTRO_X - hipW / 2 - PIX, legsY, hipW + PIX * 2, skirtH, ropaBot);
+        const legW = Math.max(8, Math.round((hipW * 0.34) / PIX) * PIX);
+        const gap = PIX * 2;
+        strokeBlock(CENTRO_X - gap / 2 - legW, legsY + skirtH, legW, legsH - skirtH, piel);
+        strokeBlock(CENTRO_X + gap / 2, legsY + skirtH, legW, legsH - skirtH, piel);
+      } else {
+        const legW = Math.max(10, Math.round(((hipW - PIX * 2) / 2) / PIX) * PIX);
+        strokeBlock(CENTRO_X - hipW / 2, legsY, legW, legsH, ropaBot);
+        strokeBlock(CENTRO_X + hipW / 2 - legW, legsY, legW, legsH, ropaBot);
+      }
+
+      // dibujar torso
+      strokeBlock(CENTRO_X - torsoW / 2, torsoY, torsoW, torsoH, ropaTop);
+      fillBlock(CENTRO_X + torsoW / 2 - PIX * 2, torsoY, PIX * 2, torsoH, ropaTopSombra);
+
+      // dibujar Brazos
+      const leftArmX = CENTRO_X - torsoW / 2 - armW - PIX;
+      const rightArmX = CENTRO_X + torsoW / 2 + PIX;
+      strokeBlock(leftArmX, torsoY + PIX, armW, armH, piel);
+      strokeBlock(rightArmX, torsoY + PIX, armW, armH, piel);
+      const sleeveH = Math.round((armH * 0.35) / PIX) * PIX;
+      fillBlock(leftArmX, torsoY + PIX, armW, sleeveH, ropaTop);
+      fillBlock(rightArmX, torsoY + PIX, armW, sleeveH, ropaTopSombra);
+
+      // dibujar Cuello
+      strokeBlock(CENTRO_X - neckW / 2, neckY, neckW, neckH, pielSombra);
+
+      // Dibujar Cabeza y cabello
+      strokeBlock(CENTRO_X - headW / 2, headY, headW, headH, piel);
+      const hairTopH = Math.max(PIX * 2, Math.round((headH * 0.28) / PIX) * PIX);
+      fillBlock(CENTRO_X - headW / 2, headY, headW, hairTopH, pelo);
+      if (esMujer) {
+        fillBlock(CENTRO_X - headW / 2 - PIX, headY, PIX * 2, headH + PIX * 3, pelo);
+        fillBlock(CENTRO_X + headW / 2 - PIX, headY, PIX * 2, headH + PIX * 3, pelo);
+      }
+
+      // ojos pixelados
+      const eyeY = headY + hairTopH + PIX;
+      fillBlock(CENTRO_X - PIX * 2, eyeY, PIX, PIX, "#262322");
+      fillBlock(CENTRO_X + PIX, eyeY, PIX, PIX, "#262322");
+
+      // Pie de pantalla LCD con resumen
+      ctx.fillStyle = "#262322";
+      ctx.font = "17px 'VT323', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${esMujer ? "Mujer" : "Hombre"} · ${h} cm · ${peso} kg`, CENTRO_X, SUELO_Y + 18);
+    }
+
+    /* interaccion de arrastre */
+    let arrastrandoRegla = false;
+    function actualizarEstaturaDesdeY(clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleY = canvas.height / rect.height;
+      const canvasY = (clientY - rect.top) * scaleY;
+      const cmCalculado = Math.round((SUELO_Y - canvasY) / ESCALA_CM);
+      fijarCampo("estatura", cmCalculado, 120, 230);
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      arrastrandoRegla = true;
+      canvas.setPointerCapture(e.pointerId);
+      actualizarEstaturaDesdeY(e.clientY);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (arrastrandoRegla) actualizarEstaturaDesdeY(e.clientY);
+    });
+    canvas.addEventListener("pointerup", () => {
+      arrastrandoRegla = false;
+    });
+
+    window.addEventListener("resize", dibujarSiluetaPixel);
+
+    /* renderizado de resultados */
+    function actualizarTodo() {
+      const { datos, traza } = motorInferencia(estado);
+      const kcal = datos.calorias_objetivo;
+      const e = val("H20");
+
+      $("visorBadge").textContent = `${estado.estatura} CM`;
+      dibujarSiluetaPixel();
+
+      // metricas principales
+      $("outImc").textContent = `${datos.imc} kg/m²`;
+      $("outImcCat").textContent = NOMBRE_IMC[datos.diagnostico_imc];
+      $("outTmb").textContent = `${Math.round(datos.tmb)} kcal`;
+      $("outGet").textContent = `${Math.round(datos.get)} kcal`;
+      $("outKcal").textContent = `${Math.round(kcal)} kcal`;
+
+      const delta = datos.factor_calorias;
+      $("outDelta").textContent = `Ajuste: ${delta > 0 ? "+" : ""}${delta} kcal`;
+      $("statusConclusion").textContent = datos.conclusion || "Dieta generada";
+
+      // macronutrientes
+      const prot = datos.proteina_g;
+      const gras = datos.grasas_g;
+      const carb = datos.carbos_g;
+
+      const pctProt = Math.max(0, Math.round((prot * e.proteina / kcal) * 100));
+      const pctGras = Math.max(0, Math.round((gras * e.grasas / kcal) * 100));
+      const pctCarb = Math.max(0, Math.round(datos.pct_carbos));
+
+      $("outProtKg").textContent = datos.proteina_g_kg;
+      $("outProtTxt").textContent = `${Math.round(prot)} g (${pctProt}%)`;
+      $("barProt").style.width = `${Math.min(100, pctProt)}%`;
+
+      $("outGrasTxt").textContent = `${Math.round(gras)} g (${pctGras}%)`;
+      $("barGras").style.width = `${Math.min(100, pctGras)}%`;
+
+      $("outCarbTxt").textContent = `${Math.max(0, Math.round(carb))} g (${pctCarb}%)`;
+      $("barCarb").style.width = `${Math.min(100, pctCarb)}%`;
+
+      // tope de azucares libres (R6)
+      if ("azucar_max_g" in datos) {
+        $("outAzucarBox").classList.remove("hidden");
+        $("outAzucarTxt").textContent = `Maximo permitido: ${datos.azucar_max_g} g/dia (< 10% del total calorico).`;
+      } else {
+        $("outAzucarBox").classList.add("hidden");
+      }
+
+      // advertencias y recomendaciones
+      const dialogs = $("dialogsContainer");
+      dialogs.innerHTML = "";
+
+      Object.entries(datos).forEach(([k, v]) => {
+        if (k.startsWith("advertencia_")) {
+          const ruleId = k.replace("advertencia_", "");
+          dialogs.innerHTML += `
+            <div class="rpg-dialog danger">
+              <span class="rpg-dialog-tag">Advertencia (${ruleId})</span>
+              <div>${v}</div>
+            </div>`;
+        }
+      });
+
+      Object.entries(datos).forEach(([k, v]) => {
+        if (k.startsWith("aviso_")) {
+          const ruleId = k.replace("aviso_", "");
+          dialogs.innerHTML += `
+            <div class="rpg-dialog advice">
+              <span class="rpg-dialog-tag">Consejo (${ruleId})</span>
+              <div>${v}</div>
+            </div>`;
+        }
+      });
+
+      // traza de reglas disparadas
+      $("countReglas").textContent = traza.length;
+      const traceOut = $("traceOutput");
+      traceOut.innerHTML = traza.map(item => {
+        const res = Object.entries(item.derivados)
+          .filter(([k]) => !k.startsWith("aviso_") && !k.startsWith("advertencia_"))
+          .map(([k, v]) => `${k}=${typeof v === "number" ? Number(v.toFixed(1)) : v}`)
+          .join(", ");
+
+        const hechosHtml = item.soporte
+          .map(h => `<div class="trace-fact">• ${h}: ${HECHOS_POR_ID[h]}</div>`)
+          .join("");
+
+        return `
+          <div class="trace-rule">
+            <div><span class="trace-badge">[Ciclo ${item.ciclo}] ${item.idR}</span>${res ? ` -> ${res}` : " (aviso / advertencia)"}</div>
+            ${hechosHtml}
+          </div>`;
+      }).join("");
+    }
+
+    function fijarCampo(campo, valor, min, max) {
+      const clamped = Math.round(Math.min(max, Math.max(min, Number(valor) || min)));
+      estado[campo] = clamped;
+      if (campo === "edad") { $("edadR").value = clamped; $("edadN").value = clamped; }
+      if (campo === "estatura") { $("estR").value = clamped; $("estN").value = clamped; }
+      if (campo === "peso") { $("pesR").value = clamped; $("pesN").value = clamped; }
+      actualizarTodo();
+    }
+
+    // eventos de sliders y inputs numericos
+    $("edadR").oninput = e => fijarCampo("edad", e.target.value, 18, 65);
+    $("edadN").onchange = e => fijarCampo("edad", e.target.value, 18, 65);
+    $("estR").oninput = e => fijarCampo("estatura", e.target.value, 120, 230);
+    $("estN").onchange = e => fijarCampo("estatura", e.target.value, 120, 230);
+    $("pesR").oninput = e => fijarCampo("peso", e.target.value, 30, 250);
+    $("pesN").onchange = e => fijarCampo("peso", e.target.value, 30, 250);
+
+    // selects e interruptores
+    $("actividadSel").onchange = e => {
+      estado.factor_actividad = Number(e.target.value);
+      actualizarTodo();
+    };
+
+    $("objetivoSel").onchange = e => {
+      estado.objetivo = e.target.value;
+      $("wrapPreservar").classList.toggle("hidden", estado.objetivo !== "bajar_peso");
+      actualizarTodo();
+    };
+
+    $("chkHabitos").onchange = e => {
+      estado.habitos_inadecuados = e.target.checked;
+      actualizarTodo();
+    };
+
+    $("chkAzucar").onchange = e => {
+      estado.alto_consumo_azucar = e.target.checked;
+      actualizarTodo();
+    };
+
+    $("chkPreservar").onchange = e => {
+      estado.preservar_musculo = e.target.checked;
+      actualizarTodo();
+    };
+
+    // botones de sexo en la parte inferior
+    $("btnSexoM").onclick = () => {
+      estado.sexo = "M";
+      $("btnSexoM").classList.add("active-m");
+      $("btnSexoF").classList.remove("active-f");
+      actualizarTodo();
+    };
+
+    $("btnSexoF").onclick = () => {
+      estado.sexo = "F";
+      $("btnSexoF").classList.add("active-f");
+      $("btnSexoM").classList.remove("active-m");
+      actualizarTodo();
+    };
+
+    // navegacion por pestañas
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.dataset.tab;
+        $("tab-resumen").classList.toggle("hidden", target !== "resumen");
+        $("tab-traza").classList.toggle("hidden", target !== "traza");
+        $("tab-hechos").classList.toggle("hidden", target !== "hechos");
+      };
+    });
+
+    // estatica de los 21 hechos
+    $("hechosOutput").innerHTML = HECHOS.map(h => `
+      <div class="trace-rule">
+        <span class="trace-badge">${h.id}</span> [${h.categoria}]: ${h.descripcion}
+      </div>
+    `).join("");
+
+    // render inicial
+    actualizarTodo();
+  </script>
+</body>
+</html>
