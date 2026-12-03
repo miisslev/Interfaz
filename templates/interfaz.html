@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Sistema Experto Nutricional</title>
+  <title>Sistema nutricional</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
@@ -93,7 +93,6 @@
       box-shadow: 2px 2px 0px var(--ink);
     }
 
-    /* 1. stretch iguala la altura de ambas columnas */
     .main-grid {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -110,7 +109,6 @@
       margin-bottom: 0;
     }
 
-    /* 2. la tarjeta del visor ocupa toda la altura de la columna izquierda */
     .visor-col .pixel-box {
       flex: 1;
       display: flex;
@@ -144,7 +142,6 @@
       align-items: center;
     }
 
-    /* 3. el cuadro verde LCD se estira verticalmente */
     .lcd-frame {
       flex: 1;
       display: flex;
@@ -178,7 +175,7 @@
       flex-shrink: 0;
     }
 
-    /* panel de sexo */
+    /* panel de Sexo */
     .bottom-sex-dock {
       margin-top: 14px;
       background: var(--bg-paper-dark);
@@ -608,7 +605,7 @@
             <label class="rpg-check">
               <input type="checkbox" id="chkHabitos" />
               <span class="pixel-box-check"></span>
-              <span>¿Tienes habitos alimenticios poco saludables?</span>
+              <span>¿Tienes hábitos alimenticios poco saludables?</span>
             </label>
 
             <label class="rpg-check">
@@ -710,7 +707,13 @@
 
           <!-- base de hechos -->
           <div id="tab-hechos" class="hidden">
-            <div class="trace-console" id="hechosOutput"></div>
+            <div class="trace-console" id="hechosOutput">
+              {% for h in hechos %}
+              <div class="trace-rule">
+                <span class="trace-badge">{{ h.id }}</span> [{{ h.categoria }}]: {{ h.descripcion }}
+              </div>
+              {% endfor %}
+            </div>
           </div>
         </div>
       </section>
@@ -718,272 +721,6 @@
   </div>
 
   <script>
-    /* representacion de hechos, lista de diccionarios */
-    const HECHOS = [
-      { id: "H1", descripcion: "La actividad fisica incrementa el gasto energetico de una persona.", categoria: "gasto_energetico" },
-      { id: "H2", descripcion: "Una alimentacion saludable se basa en 4 principios: adecuacion, equilibrio, moderacion y diversidad.", categoria: "principios_nutricion" },
-      { id: "H3", descripcion: "El exceso de azucares puede aumentar el riesgo de problemas de salud.", categoria: "riesgo_salud" },
-      { id: "H4", descripcion: "El consumo adecuado de proteinas contribuye al mantenimiento y desarrollo de la masa muscular.", categoria: "macronutrientes" },
-      { id: "H5", descripcion: "El consumo de frutas y verduras forma parte de una alimentacion saludable.", categoria: "alimentos_recomendados" },
-      { id: "H6", descripcion: "Una alimentacion adecuada debe proporcionar la energia y nutrientes que necesita la persona.", categoria: "requerimiento_diario" },
-      {
-        id: "H7",
-        descripcion: "Las calorias que el cuerpo gasta en reposo se estiman con edad, peso, estatura y sexo.",
-        categoria: "metabolismo_basal",
-        valor: { peso: 10, estatura: 6.25, edad: -5, sexo: { M: 5, F: -161 } },
-        fuente: "F7"
-      },
-      {
-        id: "H8",
-        descripcion: "El IMC clasifica a un adulto en peso bajo, normal, sobrepeso u obesidad.",
-        categoria: "diagnostico_imc",
-        valor: { peso_bajo: 18.5, normal: 25, sobrepeso: 30 },
-        unidad: "kg/m2",
-        fuente: "OMS"
-      },
-      { id: "H9", descripcion: "Una alimentacion saludable debe tener bajo contenido de grasas no saludables, azucares libres y sodio.", categoria: "restricciones" },
-      {
-        id: "H10",
-        descripcion: "Las necesidades de proteina pueden aumentar segun el nivel de actividad fisica y los objetivos relacionados con el desarrollo o mantenimiento muscular.",
-        categoria: "hipertrofia",
-        valor: { bajar_peso_preservar: 2.2, bajar_peso: 2.0, ganar_musculo: 2.2, mantenimiento: 1.6 },
-        unidad: "g de proteina por kg de peso",
-        fuente: "F5"
-      },
-      { id: "H11", descripcion: "Un desequilibrio energetico sostenido es uno de los factores que puede contribuir al sobrepeso y la obesidad.", categoria: "balance_energetico" },
-      { id: "H12", descripcion: "Los adultos deben hacer actividad fisica moderada cada semana y ejercicios de fuerza.", categoria: "actividad_fisica" },
-      { id: "H13", descripcion: "Cualquier actividad fisica es mejor que el sedentarismo.", categoria: "actividad_fisica" },
-      { id: "H14", descripcion: "Se recomienda reducir ultraprocesados, carnes rojas y bebidas azucaradas.", categoria: "restricciones" },
-      { id: "H15", descripcion: "El gasto energetico total considera el gasto en reposo y la energia utilizada durante las actividades fisicas.", categoria: "gasto_energetico" },
-      {
-        id: "H16",
-        descripcion: "Para perder grasa se requiere un deficit calorico y para ganar masa muscular un superavit calorico. En mantenimiento el ajuste es cero.",
-        categoria: "balance_energetico",
-        valor: { bajar_peso: -500, ganar_musculo: 300, mantenimiento: 0 },
-        unidad: "kcal/dia",
-        fuente: "F6"
-      },
-      {
-        id: "H17",
-        descripcion: "Las grasas deben aportar entre el 20 % y el 35 % de la energia. Se propone el 25 %.",
-        categoria: "macronutrientes",
-        valor: 0.25,
-        rango: [0.20, 0.35],
-        fuente: "F8"
-      },
-      {
-        id: "H18",
-        descripcion: "Las calorias diarias no deberian bajar de un minimo segun el sexo.",
-        categoria: "seguridad",
-        valor: { F: 1200, M: 1500 },
-        unidad: "kcal/dia",
-        fuente: "criterio del equipo"
-      },
-      {
-        id: "H19",
-        descripcion: "Los azucares libres deben aportar menos del 10 % de la energia total.",
-        categoria: "restricciones",
-        valor: 0.10,
-        fuente: "F1"
-      },
-      {
-        id: "H20",
-        descripcion: "Las proteinas y los carbohidratos aportan 4 kcal por gramo y las grasas 9 kcal por gramo.",
-        categoria: "macronutrientes",
-        valor: { proteina: 4, carbos: 4, grasas: 9 },
-        unidad: "kcal/g",
-        fuente: "factores de Atwater"
-      },
-      {
-        id: "H21",
-        descripcion: "Un factor de actividad de 1.55 o mayor (actividad moderada o mas) se considera nivel de actividad alto.",
-        categoria: "actividad_fisica",
-        valor: 1.55,
-        fuente: "criterio del equipo"
-      }
-    ];
-
-    const HECHO = Object.fromEntries(HECHOS.map(h => [h.id, h]));
-    const HECHOS_POR_ID = Object.fromEntries(HECHOS.map(h => [h.id, h.descripcion]));
-    const val = id => HECHO[id].valor;
-
-    function clasificarIMC(imc) {
-      const limites = val("H8");
-      if (imc < limites.peso_bajo) return "peso_bajo";
-      if (imc < limites.normal) return "normal";
-      if (imc < limites.sobrepeso) return "sobrepeso";
-      return "obesidad";
-    }
-
-    const NOMBRE_IMC = {
-      peso_bajo: "Peso bajo",
-      normal: "Peso normal",
-      sobrepeso: "Sobrepeso",
-      obesidad: "Obesidad"
-    };
-
-    const REGLAS = {
-      R1: {
-        si: m => m.objetivo === "bajar_peso",
-        entonces: m => ({ factor_calorias: val("H16").bajar_peso }),
-        hechos_soporte: ["H1", "H6", "H11", "H16"]
-      },
-      R2: {
-        si: m => m.objetivo === "ganar_musculo",
-        entonces: m => ({
-          factor_calorias: val("H16").ganar_musculo,
-          proteina_g_kg: val("H10").ganar_musculo
-        }),
-        hechos_soporte: ["H4", "H6", "H10", "H16"]
-      },
-      R3: {
-        si: m => m.objetivo === "mantenimiento",
-        entonces: m => ({
-          factor_calorias: val("H16").mantenimiento,
-          proteina_g_kg: val("H10").mantenimiento
-        }),
-        hechos_soporte: ["H2", "H6", "H15", "H10", "H16"]
-      },
-      R4: {
-        si: m => m.factor_actividad >= val("H21"),
-        entonces: m => ({
-          aviso_R4: "Tu nivel de actividad fisica es alto, este valor ya es considerado en el gasto energetico total."
-        }),
-        hechos_soporte: ["H1", "H7", "H15", "H21"]
-      },
-      R5: {
-        si: m => Boolean(m.habitos_inadecuados),
-        entonces: m => ({
-          aviso_R5: "Procura mejorar la calidad de tu alimentacion, se recomiendan alimentos variados y de alto valor nutricional."
-        }),
-        hechos_soporte: ["H2", "H5", "H9", "H14"]
-      },
-      R6: {
-        si: m => Boolean(m.alto_consumo_azucar) && "calorias_objetivo" in m,
-        entonces: m => ({
-          azucar_max_g: Math.round(m.calorias_objetivo * val("H19") / val("H20").carbos),
-          aviso_R6: `Limita los azucares libres y las bebidas azucaradas a menos del ${(val("H19") * 100).toFixed(0)} % de tus calorias.`
-        }),
-        hechos_soporte: ["H3", "H9", "H14", "H19", "H20"]
-      },
-      R7: {
-        si: m => m.objetivo === "bajar_peso" && (m.preservar_musculo ?? true),
-        entonces: m => ({ proteina_g_kg: val("H10").bajar_peso_preservar }),
-        hechos_soporte: ["H4", "H6", "H10"]
-      },
-      R8: {
-        si: m => m.objetivo === "mantenimiento",
-        entonces: m => ({
-          aviso_R8: "Mantener actividad fisica regular, incluir ejercicios de fortalecimiento muscular y procurar una alimentacion equilibrada."
-        }),
-        hechos_soporte: ["H2", "H12", "H13"]
-      },
-      R9: {
-        si: m => "calorias_objetivo" in m,
-        entonces: m => ({ grasas_g: m.calorias_objetivo * val("H17") / val("H20").grasas }),
-        hechos_soporte: ["H6", "H9", "H17", "H20"]
-      },
-      R10: {
-        si: m => ["calorias_objetivo", "proteina_g", "grasas_g"].every(k => k in m),
-        entonces: m => ({
-          carbos_g: (m.calorias_objetivo - val("H20").proteina * m.proteina_g - val("H20").grasas * m.grasas_g) / val("H20").carbos
-        }),
-        hechos_soporte: ["H6", "H20"]
-      },
-      R11: {
-        si: m => ["peso", "estatura", "edad", "sexo"].every(k => k in m),
-        entonces: m => ({
-          tmb: val("H7").peso * m.peso + val("H7").estatura * m.estatura + val("H7").edad * m.edad + val("H7").sexo[m.sexo]
-        }),
-        hechos_soporte: ["H7"]
-      },
-      R12: {
-        si: m => "tmb" in m && "factor_actividad" in m,
-        entonces: m => ({ get: m.tmb * m.factor_actividad }),
-        hechos_soporte: ["H15"]
-      },
-      R13: {
-        si: m => "get" in m && "factor_calorias" in m,
-        entonces: m => ({ calorias_objetivo: m.get + m.factor_calorias }),
-        hechos_soporte: ["H6", "H11"]
-      },
-      R14: {
-        si: m => "peso" in m && "proteina_g_kg" in m,
-        entonces: m => ({ proteina_g: m.proteina_g_kg * m.peso }),
-        hechos_soporte: ["H4", "H10"]
-      },
-      R15: {
-        si: m => "carbos_g" in m && "calorias_objetivo" in m,
-        entonces: m => ({
-          pct_carbos: Number(((m.carbos_g * val("H20").carbos / m.calorias_objetivo) * 100).toFixed(1)),
-          conclusion: "Dieta inicial generada"
-        }),
-        hechos_soporte: ["H6", "H2", "H20"]
-      },
-      R16: {
-        si: m => m.objetivo === "bajar_peso" && !(m.preservar_musculo ?? true),
-        entonces: m => ({ proteina_g_kg: val("H10").bajar_peso }),
-        hechos_soporte: ["H4", "H6", "H10"]
-      },
-      R17: {
-        si: m => "calorias_objetivo" in m && m.calorias_objetivo < val("H18")[m.sexo],
-        entonces: m => ({
-          advertencia_R17: `Tus calorias objetivo (${m.calorias_objetivo.toFixed(0)} kcal) estan por debajo del minimo recomendado de ${val("H18")[m.sexo]} kcal/dia. Esta recomendacion no es adecuada para seguirse sin supervision: consulta a un nutriologo o medico.`
-        }),
-        hechos_soporte: ["H6", "H18"]
-      },
-      R18: {
-        si: m => "peso" in m && "estatura" in m,
-        entonces: m => {
-          const imcVal = Number((m.peso / Math.pow(m.estatura / 100, 2)).toFixed(1));
-          return {
-            imc: imcVal,
-            diagnostico_imc: clasificarIMC(imcVal)
-          };
-        },
-        hechos_soporte: ["H8"]
-      },
-      R19: {
-        si: m => m.diagnostico_imc === "peso_bajo" && m.objetivo === "bajar_peso",
-        entonces: m => ({
-          advertencia_R19: `Tu IMC (${m.imc}) indica peso bajo y tu objetivo es bajar de peso. Esta meta no es recomendable, consulta a un nutriologo o medico.`
-        }),
-        hechos_soporte: ["H6", "H8"]
-      },
-      R20: {
-        si: m => ["sobrepeso", "obesidad"].includes(m.diagnostico_imc) && m.objetivo === "ganar_musculo",
-        entonces: m => ({
-          aviso_R20: `Tu IMC (${m.imc}) indica ${NOMBRE_IMC[m.diagnostico_imc].toLowerCase()}, cuida que el superavit calorico se mantenga moderado.`
-        }),
-        hechos_soporte: ["H8", "H11"]
-      }
-    };
-
-    function motorInferencia(caso) {
-      const datos = { ...caso };
-      const reglasDisparadas = new Set();
-      const traza = [];
-      let ciclo = 0;
-      let nuevo = true;
-
-      while (nuevo) {
-        nuevo = false;
-        ciclo += 1;
-        for (const [idR, regla] of Object.entries(REGLAS)) {
-          if (reglasDisparadas.has(idR)) continue;
-          if (!regla.hechos_soporte.every(h => h in HECHO)) continue;
-          if (regla.si(datos)) {
-            const derivados = regla.entonces(datos);
-            Object.assign(datos, derivados);
-            reglasDisparadas.add(idR);
-            traza.push({ ciclo, idR, derivados, soporte: regla.hechos_soporte });
-            nuevo = true;
-          }
-        }
-      }
-      return { datos, traza };
-    }
-
     /* sincronizacion de estado */
     const estado = {
       sexo: "M",
@@ -998,7 +735,6 @@
     };
 
     const $ = id => document.getElementById(id);
-
     const canvas = $("pixelCanvas");
     const ctx = canvas.getContext("2d");
     const PIX = 4;
@@ -1041,7 +777,6 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // cuadricula de fondo
       ctx.fillStyle = "#c9d3b8";
       for (let gx = 16; gx < canvas.width; gx += 16) {
         ctx.fillRect(gx, 0, 2, canvas.height);
@@ -1050,7 +785,6 @@
         ctx.fillRect(0, gy, canvas.width, 2);
       }
 
-      // eje vertical de estatura (0 a 230 cm)
       const yTopEscala = yPx(230);
       fillBlock(52, yTopEscala, PIX, SUELO_Y - yTopEscala + PIX, "#262322");
 
@@ -1069,17 +803,14 @@
         }
       }
 
-      // linea base del suelo
       fillBlock(48, SUELO_Y, 240, PIX, "#262322");
 
-      // Línea guía de estatura actual
       const yh = yPx(h);
       ctx.fillStyle = esMujer ? "#c86d51" : "#4a6b53";
       for (let lx = 60; lx < 292; lx += 12) {
         ctx.fillRect(lx, yh, 8, PIX);
       }
 
-      // etiqueta flotante con la estatura
       const tagY = Math.max(12, yh - 22);
       fillBlock(224, tagY, 76, 20, "#262322");
       ctx.fillStyle = "#fbf7ec";
@@ -1087,7 +818,6 @@
       ctx.textAlign = "center";
       ctx.fillText(`${h} CM`, 262, tagY + 11);
 
-      // calculo proporcional de bloque pixelado del cuerpo humano
       const alturaTotalPx = SUELO_Y - yh;
       const piel = esMujer ? "#ecc19c" : "#e2b287";
       const pielSombra = esMujer ? "#d19d74" : "#c59165";
@@ -1096,33 +826,27 @@
       const ropaBot = esMujer ? "#47413d" : "#3a3633";
       const pelo = esMujer ? "#5c3324" : "#2e241f";
 
-      // cabeza
       const headH = Math.max(20, Math.round((alturaTotalPx * 0.145) / PIX) * PIX);
       const headW = Math.max(24, Math.round((headH * (0.85 + (k - 1) * 0.2)) / PIX) * PIX);
       const headY = yh + PIX;
 
-      // cuello
       const neckH = Math.max(PIX, Math.round((alturaTotalPx * 0.03) / PIX) * PIX);
       const neckW = Math.max(12, Math.round((headW * 0.5) / PIX) * PIX);
       const neckY = headY + headH;
 
-      // torso
       const torsoH = Math.max(28, Math.round((alturaTotalPx * 0.34) / PIX) * PIX);
       const baseTorsoW = esMujer ? alturaTotalPx * 0.17 : alturaTotalPx * 0.21;
       const torsoW = Math.max(28, Math.round((baseTorsoW * k) / PIX) * PIX);
       const torsoY = neckY + neckH;
 
-      // piernas con la falda
       const legsY = torsoY + torsoH;
       const legsH = Math.max(24, SUELO_Y - legsY);
       const baseHipW = esMujer ? torsoW + PIX * 2 : torsoW;
       const hipW = Math.max(28, Math.round(baseHipW / PIX) * PIX);
 
-      // Brazos
       const armW = Math.max(8, Math.round((PIX * 2.5 * (0.85 + (k - 1) * 0.45)) / PIX) * PIX);
       const armH = Math.max(24, Math.round((torsoH * 0.92) / PIX) * PIX);
 
-      // dibujar piernas con el pantalon
       if (esMujer) {
         const skirtH = Math.round((legsH * 0.42) / PIX) * PIX;
         strokeBlock(CENTRO_X - hipW / 2 - PIX, legsY, hipW + PIX * 2, skirtH, ropaBot);
@@ -1136,11 +860,9 @@
         strokeBlock(CENTRO_X + hipW / 2 - legW, legsY, legW, legsH, ropaBot);
       }
 
-      // dibujar torso
       strokeBlock(CENTRO_X - torsoW / 2, torsoY, torsoW, torsoH, ropaTop);
       fillBlock(CENTRO_X + torsoW / 2 - PIX * 2, torsoY, PIX * 2, torsoH, ropaTopSombra);
 
-      // dibujar Brazos
       const leftArmX = CENTRO_X - torsoW / 2 - armW - PIX;
       const rightArmX = CENTRO_X + torsoW / 2 + PIX;
       strokeBlock(leftArmX, torsoY + PIX, armW, armH, piel);
@@ -1149,10 +871,8 @@
       fillBlock(leftArmX, torsoY + PIX, armW, sleeveH, ropaTop);
       fillBlock(rightArmX, torsoY + PIX, armW, sleeveH, ropaTopSombra);
 
-      // dibujar Cuello
       strokeBlock(CENTRO_X - neckW / 2, neckY, neckW, neckH, pielSombra);
 
-      // Dibujar Cabeza y cabello
       strokeBlock(CENTRO_X - headW / 2, headY, headW, headH, piel);
       const hairTopH = Math.max(PIX * 2, Math.round((headH * 0.28) / PIX) * PIX);
       fillBlock(CENTRO_X - headW / 2, headY, headW, hairTopH, pelo);
@@ -1161,12 +881,10 @@
         fillBlock(CENTRO_X + headW / 2 - PIX, headY, PIX * 2, headH + PIX * 3, pelo);
       }
 
-      // ojos pixelados
       const eyeY = headY + hairTopH + PIX;
       fillBlock(CENTRO_X - PIX * 2, eyeY, PIX, PIX, "#262322");
       fillBlock(CENTRO_X + PIX, eyeY, PIX, PIX, "#262322");
 
-      // Pie de pantalla LCD con resumen
       ctx.fillStyle = "#262322";
       ctx.font = "17px 'VT323', monospace";
       ctx.textAlign = "center";
@@ -1197,18 +915,22 @@
 
     window.addEventListener("resize", dibujarSiluetaPixel);
 
-    /* renderizado de resultados */
-    function actualizarTodo() {
-      const { datos, traza } = motorInferencia(estado);
-      const kcal = datos.calorias_objetivo;
-      const e = val("H20");
-
+    async function actualizarTodo() {
       $("visorBadge").textContent = `${estado.estatura} CM`;
       dibujarSiluetaPixel();
 
-      // metricas principales
+      const resp = await fetch("/inferir", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(estado)
+      });
+      const { datos, traza, nombre_imc, hechos_por_id, atwater } = await resp.json();
+
+      const kcal = datos.calorias_objetivo;
+      const e = atwater;
+
       $("outImc").textContent = `${datos.imc} kg/m²`;
-      $("outImcCat").textContent = NOMBRE_IMC[datos.diagnostico_imc];
+      $("outImcCat").textContent = nombre_imc[datos.diagnostico_imc];
       $("outTmb").textContent = `${Math.round(datos.tmb)} kcal`;
       $("outGet").textContent = `${Math.round(datos.get)} kcal`;
       $("outKcal").textContent = `${Math.round(kcal)} kcal`;
@@ -1217,7 +939,6 @@
       $("outDelta").textContent = `Ajuste: ${delta > 0 ? "+" : ""}${delta} kcal`;
       $("statusConclusion").textContent = datos.conclusion || "Dieta generada";
 
-      // macronutrientes
       const prot = datos.proteina_g;
       const gras = datos.grasas_g;
       const carb = datos.carbos_g;
@@ -1236,7 +957,6 @@
       $("outCarbTxt").textContent = `${Math.max(0, Math.round(carb))} g (${pctCarb}%)`;
       $("barCarb").style.width = `${Math.min(100, pctCarb)}%`;
 
-      // tope de azucares libres (R6)
       if ("azucar_max_g" in datos) {
         $("outAzucarBox").classList.remove("hidden");
         $("outAzucarTxt").textContent = `Maximo permitido: ${datos.azucar_max_g} g/dia (< 10% del total calorico).`;
@@ -1244,7 +964,6 @@
         $("outAzucarBox").classList.add("hidden");
       }
 
-      // advertencias y recomendaciones
       const dialogs = $("dialogsContainer");
       dialogs.innerHTML = "";
 
@@ -1270,7 +989,6 @@
         }
       });
 
-      // traza de reglas disparadas
       $("countReglas").textContent = traza.length;
       const traceOut = $("traceOutput");
       traceOut.innerHTML = traza.map(item => {
@@ -1280,7 +998,7 @@
           .join(", ");
 
         const hechosHtml = item.soporte
-          .map(h => `<div class="trace-fact">• ${h}: ${HECHOS_POR_ID[h]}</div>`)
+          .map(h => `<div class="trace-fact">• ${h}: ${hechos_por_id[h]}</div>`)
           .join("");
 
         return `
@@ -1300,7 +1018,6 @@
       actualizarTodo();
     }
 
-    // eventos de sliders y inputs numericos
     $("edadR").oninput = e => fijarCampo("edad", e.target.value, 18, 65);
     $("edadN").onchange = e => fijarCampo("edad", e.target.value, 18, 65);
     $("estR").oninput = e => fijarCampo("estatura", e.target.value, 120, 230);
@@ -1308,7 +1025,6 @@
     $("pesR").oninput = e => fijarCampo("peso", e.target.value, 30, 250);
     $("pesN").onchange = e => fijarCampo("peso", e.target.value, 30, 250);
 
-    // selects e interruptores
     $("actividadSel").onchange = e => {
       estado.factor_actividad = Number(e.target.value);
       actualizarTodo();
@@ -1335,7 +1051,6 @@
       actualizarTodo();
     };
 
-    // botones de sexo en la parte inferior
     $("btnSexoM").onclick = () => {
       estado.sexo = "M";
       $("btnSexoM").classList.add("active-m");
@@ -1350,7 +1065,6 @@
       actualizarTodo();
     };
 
-    // navegacion por pestañas
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
@@ -1362,14 +1076,6 @@
       };
     });
 
-    // estatica de los 21 hechos
-    $("hechosOutput").innerHTML = HECHOS.map(h => `
-      <div class="trace-rule">
-        <span class="trace-badge">${h.id}</span> [${h.categoria}]: ${h.descripcion}
-      </div>
-    `).join("");
-
-    // render inicial
     actualizarTodo();
   </script>
 </body>
