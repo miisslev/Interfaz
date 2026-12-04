@@ -1,0 +1,46 @@
+﻿SISTEMA EXPERTO NUTRICIONAL
+Programación Lógica 7SF
+
+REQUISITOS
+- Python 3 instalado (https://www.python.org/downloads/).
+  En Windows, marca la casilla "Add python.exe to PATH" al instalar.
+
+ARCHIVOS DEL PROYECTO
+  carpeta del proyecto/
+  |-- motor.py            (servidor y motor de inferencia)
+  |-- flask.txt           (dependencias)
+  |-- LEEME.txt           (instrucciones)
+  |-- templates/
+      |-- interfaz.html   (interfaz de la página)
+
+PASOS PARA EJECUTAR (Windows)
+1. Descarga el proyecto. 
+2. Abre la carpeta del proyecto, haz clic en la barra de direcciones,
+   escribe cmd y presiona Enter.
+3. Instala las dependencias:
+       py -m pip install -r flask.txt
+4. Enciende el servidor:
+       py motor.py
+5. Abre en el navegador:
+       http://127.0.0.1:5000
+6. No cierres la terminal mientras uses la página.
+   Para apagar el servidor presiona Ctrl + C.
+
+En Mac o Linux usa python3 en lugar de py.
+
+CÓMO USAR LA PÁGINA
+1. Elige el sexo y captura edad, estatura y peso.
+2. En la figura también puedes arrastrar con el mouse:
+   arriba o abajo cambia la estatura; a los lados cambia el peso.
+3. Elige la actividad física y el objetivo, y marca las casillas que apliquen.
+4. Presiona "Actualizar resultados".
+5. Revisa las pestañas "Resumen y macros", "Traza de reglas" y "Base de hechos".
+
+PROBLEMAS COMUNES
+- "py" o "python" no se reconoce: instala Python y abre una terminal nueva.
+- "No module named flask": repite el paso 3.
+- No encuentra flask.txt o motor.py: la terminal está en otra carpeta.
+- "TemplateNotFound": interfaz.html no está dentro de la carpeta templates.
+- Los resultados no cambian: revisa que el servidor siga encendido y que
+  abriste http://127.0.0.1:5000 (no el archivo con doble clic).
+- No se ven los cambios de diseño: presiona Ctrl + F5.
